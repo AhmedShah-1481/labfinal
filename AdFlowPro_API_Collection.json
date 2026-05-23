@@ -1,0 +1,323 @@
+{
+  "info": {
+    "name": "AdFlow Pro API",
+    "description": "Complete REST API collection for AdFlow Pro — a gig-based service marketplace. Includes Auth, Gigs, Orders, Payments, Moderation, Admin, and Analytics endpoints.\n\n**Setup:**\n1. Import this collection into Postman\n2. Set the `base_url` variable to `http://localhost:5000/api`\n3. After login, copy the token and set the `token` variable\n4. Use role-specific credentials to test each section\n\n**Test Credentials (after running seed.js):**\n- Admin: admin@adflow.com / Admin123!\n- Moderator: mod@adflow.com / Mod123!\n- Provider: sara@provider.com / Pass123!\n- Client: client1@adflow.com / Pass123!",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"password\": \"Pass123!\",\n  \"role\": \"client\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const r = pm.response.json();", "if (r.token) pm.collectionVariables.set('token', r.token);"], "type": "text/javascript" } }],
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"client1@adflow.com\",\n  \"password\": \"Pass123!\"\n}" }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/auth/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/forgot-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"client1@adflow.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/auth/reset-password",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"PASTE_DEV_TOKEN_HERE\",\n  \"password\": \"NewPass123!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public — Gigs & Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": { "method": "GET", "url": "{{base_url}}/categories" }
+        },
+        {
+          "name": "Browse Active Gigs",
+          "request": { "method": "GET", "url": { "raw": "{{base_url}}/gigs?page=1&limit=12&sort=-created_at", "query": [
+            { "key": "page", "value": "1" }, { "key": "limit", "value": "12" },
+            { "key": "sort", "value": "-created_at" }, { "key": "search", "value": "", "disabled": true },
+            { "key": "category", "value": "", "disabled": true }, { "key": "minPrice", "value": "", "disabled": true },
+            { "key": "maxPrice", "value": "", "disabled": true }, { "key": "rating", "value": "", "disabled": true }
+          ]} }
+        },
+        {
+          "name": "Get Gig by Slug",
+          "request": { "method": "GET", "url": "{{base_url}}/gigs/professional-logo-design-for-your-brand-abc12" }
+        },
+        {
+          "name": "Get Provider Profile",
+          "request": { "method": "GET", "url": "{{base_url}}/profiles/provider/PROVIDER_USER_ID_HERE" }
+        }
+      ]
+    },
+    {
+      "name": "Client",
+      "item": [
+        {
+          "name": "Client Dashboard",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/client/dashboard",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Place Order",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/client/orders",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"gig_id\": \"GIG_ID_HERE\",\n  \"package_id\": \"PACKAGE_ID_HERE\",\n  \"requirements\": \"Please create a modern minimalist logo in blue and white for my tech startup called TechFlow.\"\n}" }
+          }
+        },
+        {
+          "name": "Submit Payment Proof",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/client/payments",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORDER_ID_HERE\",\n  \"method\": \"bank_transfer\",\n  \"transaction_ref\": \"TXN-2026-001234\",\n  \"sender_name\": \"Client One\",\n  \"screenshot_url\": \"https://picsum.photos/800/600\"\n}" }
+          }
+        },
+        {
+          "name": "Mark Order as Completed",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/client/orders/ORDER_ID_HERE/complete",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Request Revision",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/client/orders/ORDER_ID_HERE/revision",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"note\": \"Please change the color scheme to green and add a tagline.\"\n}" }
+          }
+        },
+        {
+          "name": "Submit Review",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/client/reviews",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORDER_ID_HERE\",\n  \"rating\": 5,\n  \"comment\": \"Excellent work! Delivered on time and exceeded expectations.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Provider",
+      "item": [
+        {
+          "name": "Provider Dashboard",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/provider/dashboard",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Gig (Draft)",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/provider/gigs",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Professional Logo Design for Your Business Brand\",\n  \"category_id\": \"CATEGORY_ID_HERE\",\n  \"description\": \"I will create a unique, modern, and professional logo that perfectly represents your brand identity. All designs are custom-made from scratch with unlimited revisions until you are 100% satisfied.\",\n  \"packages\": [\n    { \"name\": \"basic\", \"price\": 25, \"delivery_days\": 3, \"revisions\": 2, \"features\": [\"1 concept\", \"PNG file\", \"2 revisions\"] },\n    { \"name\": \"standard\", \"price\": 60, \"delivery_days\": 5, \"revisions\": 5, \"features\": [\"3 concepts\", \"Source file\", \"5 revisions\", \"Print-ready\"] },\n    { \"name\": \"premium\", \"price\": 120, \"delivery_days\": 7, \"revisions\": 999, \"features\": [\"5 concepts\", \"All files\", \"Unlimited revisions\", \"Brand guide\", \"Commercial license\"] }\n  ],\n  \"media_urls\": [\"https://picsum.photos/800/600\"]\n}" }
+          }
+        },
+        {
+          "name": "Update Gig",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/provider/gigs/GIG_ID_HERE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"Updated description with more detail about my services and process.\"\n}" }
+          }
+        },
+        {
+          "name": "Submit Gig for Review",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/provider/gigs/GIG_ID_HERE/submit",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Start Order (after payment verified)",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/provider/orders/ORDER_ID_HERE/start",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Deliver Order",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/provider/orders/ORDER_ID_HERE/deliver",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"delivery_note\": \"Here is your completed logo. All files are attached as described in the package. Please review and let me know if you need any changes.\"\n}" }
+          }
+        },
+        {
+          "name": "Update Provider Profile",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/profiles/provider/me",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"display_name\": \"Sara K.\",\n  \"business_name\": \"Sara Designs Studio\",\n  \"bio\": \"Professional graphic designer with 5+ years of experience in logo design, branding, and visual identity.\",\n  \"skills\": [\"Logo Design\", \"Branding\", \"Illustration\", \"UI Design\"],\n  \"city\": \"Karachi\",\n  \"portfolio_urls\": [\"https://behance.net/saradesigns\", \"https://dribbble.com/saradesigns\"]\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Moderator",
+      "item": [
+        {
+          "name": "Get Gig Review Queue",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/moderator/gig-review-queue",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Approve Gig",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/moderator/gigs/GIG_ID_HERE/review",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"approve\",\n  \"note\": \"Content meets platform guidelines. Approved.\"\n}" }
+          }
+        },
+        {
+          "name": "Reject Gig",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/moderator/gigs/GIG_ID_HERE/review",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"reject\",\n  \"reason\": \"Description is too vague and does not clearly explain the service being offered. Please rewrite with specifics.\"\n}" }
+          }
+        },
+        {
+          "name": "Flag Gig",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/moderator/gigs/GIG_ID_HERE/review",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"flag\",\n  \"note\": \"Requires senior moderator review. Pricing seems inconsistent with the offered scope.\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Get Payment Verification Queue",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/payment-queue",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/payments/PAYMENT_ID_HERE/verify",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"verify\"\n}" }
+          }
+        },
+        {
+          "name": "Reject Payment",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/payments/PAYMENT_ID_HERE/verify",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"reject\",\n  \"reason\": \"Transaction reference not found in our records. Please resubmit with a valid screenshot.\"\n}" }
+          }
+        },
+        {
+          "name": "Activate Gig (after moderator approval)",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/gigs/GIG_ID_HERE/activate",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/users",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Update User Status (suspend/activate)",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/users/USER_ID_HERE/status",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\"\n}" }
+          }
+        },
+        {
+          "name": "Get All Disputes",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/disputes",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Resolve Dispute",
+          "request": {
+            "method": "PATCH", "url": "{{base_url}}/admin/disputes/DISPUTE_ID_HERE/resolve",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"resolution_note\": \"After reviewing both parties' claims, we have decided to issue a partial refund. Provider to deliver revised work within 48 hours.\"\n}" }
+          }
+        },
+        {
+          "name": "Get Analytics",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/analytics",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get System Health",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/system-health",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Get Categories (Admin)",
+          "request": {
+            "method": "GET", "url": "{{base_url}}/admin/categories",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }]
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST", "url": "{{base_url}}/admin/categories",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Music & Audio\",\n  \"slug\": \"music-audio\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
